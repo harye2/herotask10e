@@ -1,0 +1,1499 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HeroTask10E</title>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0f0c1a;
+  --bg2: #1a1530;
+  --bg3: #231e3d;
+  --card: #2a2448;
+  --card2: #332d58;
+  --accent: #7c3aed;
+  --accent2: #a855f7;
+  --gold: #f59e0b;
+  --gold2: #fcd34d;
+  --green: #10b981;
+  --green2: #34d399;
+  --red: #ef4444;
+  --blue: #3b82f6;
+  --pink: #ec4899;
+  --text: #f1f0ff;
+  --text2: #a89ec9;
+  --text3: #6b5f8c;
+  --border: rgba(124,58,237,0.3);
+  --radius: 12px;
+  --radius-lg: 18px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+.font-display { font-family: 'Bangers', cursive; letter-spacing: 2px; }
+
+/* ─── STARS BG ─── */
+.stars {
+  position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background: radial-gradient(ellipse at 20% 50%, rgba(124,58,237,0.08) 0%, transparent 60%),
+              radial-gradient(ellipse at 80% 20%, rgba(168,85,247,0.06) 0%, transparent 50%);
+}
+
+/* ─── SCREENS ─── */
+.screen { display: none; min-height: 100vh; position: relative; z-index: 1; }
+.screen.active { display: flex; flex-direction: column; }
+
+/* ─── LOGIN SCREEN ─── */
+#loginScreen {
+  align-items: center; justify-content: center;
+  background: radial-gradient(ellipse at center, #1e1640 0%, #0f0c1a 70%);
+}
+.login-box {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 2.5rem 2rem;
+  width: 100%; max-width: 380px;
+  text-align: center;
+  box-shadow: 0 0 60px rgba(124,58,237,0.2);
+}
+.logo-title { font-size: 3rem; color: var(--gold); text-shadow: 0 0 20px rgba(245,158,11,0.5); }
+.logo-sub { font-size: 0.85rem; color: var(--text2); margin-bottom: 2rem; }
+.login-box input, .login-box select {
+  width: 100%; padding: 0.75rem 1rem;
+  background: var(--bg3); border: 1px solid var(--border);
+  border-radius: var(--radius); color: var(--text);
+  font-family: 'Nunito', sans-serif; font-size: 0.95rem;
+  margin-bottom: 0.75rem; outline: none;
+  transition: border-color 0.2s;
+}
+.login-box input:focus, .login-box select:focus { border-color: var(--accent2); }
+.login-box select option { background: var(--bg3); }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  padding: 0.75rem 1.5rem; border-radius: var(--radius);
+  font-family: 'Nunito', sans-serif; font-weight: 800;
+  font-size: 0.95rem; cursor: pointer; border: none;
+  transition: transform 0.15s, opacity 0.2s;
+}
+.btn:hover { transform: translateY(-1px); }
+.btn:active { transform: scale(0.97); }
+.btn-primary { background: var(--accent); color: #fff; width: 100%; font-size: 1rem; padding: 0.85rem; }
+.btn-primary:hover { background: var(--accent2); }
+.btn-sm { padding: 0.4rem 0.85rem; font-size: 0.82rem; }
+.btn-ghost { background: transparent; color: var(--text2); border: 1px solid var(--border); }
+.btn-ghost:hover { background: var(--card2); color: var(--text); }
+.btn-success { background: var(--green); color: #fff; }
+.btn-danger { background: var(--red); color: #fff; }
+.btn-gold { background: var(--gold); color: #1a1000; }
+.error-msg { color: var(--red); font-size: 0.82rem; margin-top: 0.5rem; min-height: 1.2rem; }
+
+/* ─── TOP NAV ─── */
+.topnav {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 1rem 1.5rem;
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: 100;
+}
+.topnav-logo { font-size: 1.6rem; color: var(--gold); }
+.topnav-user { display: flex; align-items: center; gap: 0.75rem; }
+.avatar {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: var(--accent); display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 0.85rem; color: #fff; flex-shrink: 0;
+}
+.username-text { font-weight: 700; font-size: 0.9rem; }
+.role-badge {
+  font-size: 0.7rem; font-weight: 700; padding: 2px 8px;
+  border-radius: 20px; text-transform: uppercase;
+}
+.role-teacher { background: rgba(245,158,11,0.2); color: var(--gold); }
+.role-student { background: rgba(124,58,237,0.3); color: var(--accent2); }
+.role-parent  { background: rgba(16,185,129,0.2); color: var(--green2); }
+
+/* ─── MAIN CONTENT ─── */
+.main { flex: 1; padding: 1.5rem; max-width: 1100px; margin: 0 auto; width: 100%; }
+.page-title { font-size: 2rem; color: var(--gold); margin-bottom: 1.5rem; }
+
+/* ─── TABS ─── */
+.tabs { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+.tab {
+  padding: 0.5rem 1.1rem; border-radius: 30px;
+  background: var(--card); border: 1px solid var(--border);
+  cursor: pointer; font-weight: 700; font-size: 0.85rem; color: var(--text2);
+  transition: all 0.2s;
+}
+.tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+/* ─── CARDS ─── */
+.card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 1.25rem;
+}
+.card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+.stat-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 1rem 1.25rem;
+  text-align: center;
+}
+.stat-num { font-size: 2rem; font-weight: 900; color: var(--accent2); }
+.stat-label { font-size: 0.78rem; color: var(--text2); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+
+/* ─── LEVEL / XP ─── */
+.hero-profile {
+  background: linear-gradient(135deg, var(--card) 0%, var(--card2) 100%);
+  border: 1px solid var(--border); border-radius: var(--radius-lg);
+  padding: 1.5rem; margin-bottom: 1.5rem;
+  display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap;
+}
+.hero-avatar {
+  width: 72px; height: 72px; border-radius: 50%;
+  background: var(--accent); border: 3px solid var(--gold);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.8rem; flex-shrink: 0;
+}
+.hero-info { flex: 1; min-width: 180px; }
+.hero-name { font-size: 1.4rem; font-weight: 900; }
+.hero-level { font-size: 0.85rem; color: var(--gold); font-weight: 700; margin-bottom: 0.5rem; }
+.xp-bar-bg {
+  height: 12px; background: var(--bg3); border-radius: 10px;
+  overflow: hidden; margin-bottom: 0.25rem;
+}
+.xp-bar-fill {
+  height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2));
+  border-radius: 10px; transition: width 0.8s cubic-bezier(.34,1.56,.64,1);
+}
+.xp-text { font-size: 0.75rem; color: var(--text2); }
+.streak-badge {
+  background: rgba(245,158,11,0.15); border: 1px solid rgba(245,158,11,0.4);
+  border-radius: var(--radius); padding: 0.75rem 1rem; text-align: center; min-width: 90px;
+}
+.streak-num { font-size: 1.8rem; font-weight: 900; color: var(--gold); }
+.streak-label { font-size: 0.72rem; color: var(--text2); font-weight: 600; }
+
+/* ─── WEEKLY PROGRESS ─── */
+.week-progress {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 1.25rem; margin-bottom: 1.5rem;
+}
+.week-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+.week-title { font-weight: 800; font-size: 1rem; }
+.week-pct { font-size: 1.1rem; font-weight: 900; color: var(--green2); }
+.week-bar-bg { height: 18px; background: var(--bg3); border-radius: 10px; overflow: hidden; margin-bottom: 0.5rem; }
+.week-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--green), var(--green2));
+  border-radius: 10px; transition: width 0.8s cubic-bezier(.34,1.56,.64,1);
+  display: flex; align-items: center; padding-left: 8px;
+  font-size: 0.7rem; font-weight: 700; color: #fff; min-width: 0;
+}
+
+/* ─── TASK LIST ─── */
+.task-item {
+  background: var(--card2); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 1rem 1.25rem;
+  margin-bottom: 0.75rem; display: flex; align-items: flex-start; gap: 1rem;
+  transition: border-color 0.2s, transform 0.15s;
+  position: relative; overflow: hidden;
+}
+.task-item:hover { border-color: rgba(124,58,237,0.6); transform: translateX(2px); }
+.task-item.completed { opacity: 0.6; border-color: rgba(16,185,129,0.3); }
+.task-item.completed::before {
+  content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
+  background: var(--green);
+}
+.task-item.overdue::before {
+  content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
+  background: var(--red);
+}
+.task-check {
+  width: 26px; height: 26px; border-radius: 50%;
+  border: 2px solid var(--border); cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; margin-top: 2px; transition: all 0.2s;
+  background: transparent; font-size: 0.85rem;
+}
+.task-check:hover { border-color: var(--green2); background: rgba(16,185,129,0.1); }
+.task-check.done { background: var(--green); border-color: var(--green); color: #fff; }
+.task-body { flex: 1; }
+.task-subject {
+  display: inline-block; font-size: 0.72rem; font-weight: 800;
+  padding: 2px 8px; border-radius: 20px; margin-bottom: 0.35rem;
+  text-transform: uppercase; letter-spacing: 0.5px;
+}
+.task-title { font-weight: 700; font-size: 0.95rem; margin-bottom: 0.25rem; }
+.task-desc { font-size: 0.82rem; color: var(--text2); margin-bottom: 0.4rem; }
+.task-due { font-size: 0.75rem; color: var(--text3); font-weight: 600; }
+.task-due.near { color: var(--gold); }
+.task-due.over { color: var(--red); }
+.task-xp { font-size: 0.72rem; color: var(--accent2); font-weight: 700; margin-left: auto; }
+
+/* SUBJECT COLORS */
+.subj-matematicas { background: rgba(59,130,246,0.2); color: #93c5fd; }
+.subj-espanol     { background: rgba(236,72,153,0.2); color: #f9a8d4; }
+.subj-ingles      { background: rgba(16,185,129,0.2); color: #6ee7b7; }
+.subj-ciencias    { background: rgba(245,158,11,0.2); color: #fcd34d; }
+.subj-fisica      { background: rgba(239,68,68,0.2); color: #fca5a5; }
+.subj-quimica     { background: rgba(20,184,166,0.2); color: #5eead4; }
+.subj-arte        { background: rgba(251,146,60,0.2); color: #fdba74; }
+.subj-educacion   { background: rgba(6,182,212,0.2); color: #67e8f9; }
+.subj-prep-matematicas { background: rgba(59,130,246,0.2); color: #93c5fd; }
+.subj-preparatoria-sociales { background: rgba(251,146,60,0.2); color: #fdba74; }
+.subj-preparatoria-fisica { background: rgba(239,68,68,0.2); color: #fca5a5; }
+.subj-estadistica { background: rgba(16,185,129,0.2); color: #6ee7b7; }
+.subj-tecnologia { background: rgba(6,182,212,0.2); color: #67e8f9; }
+.subj-etica { background: rgba(168,85,247,0.2); color: #d8b4fe; }
+.subj-religion { background: rgba(245,158,11,0.2); color: #fcd34d; }
+.subj-filosofia { background: rgba(132,204,22,0.2); color: #bef264; }
+
+/* ─── BADGES ─── */
+.badges-grid { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.badge-item {
+  background: var(--card2); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 0.75rem 1rem;
+  text-align: center; min-width: 90px;
+  transition: transform 0.2s;
+}
+.badge-item:hover { transform: translateY(-2px); }
+.badge-item.locked { opacity: 0.35; filter: grayscale(1); }
+.badge-icon { font-size: 1.8rem; margin-bottom: 0.35rem; }
+.badge-name { font-size: 0.72rem; font-weight: 700; color: var(--text2); }
+
+/* ─── TEACHER FORMS ─── */
+.form-group { margin-bottom: 1rem; }
+.form-label { font-size: 0.82rem; font-weight: 700; color: var(--text2); margin-bottom: 0.35rem; display: block; }
+.form-input, .form-select, .form-textarea {
+  width: 100%; padding: 0.65rem 0.9rem;
+  background: var(--bg3); border: 1px solid var(--border);
+  border-radius: var(--radius); color: var(--text);
+  font-family: 'Nunito', sans-serif; font-size: 0.9rem;
+  outline: none; transition: border-color 0.2s;
+}
+.form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--accent2); }
+.form-select option { background: var(--bg3); }
+.form-textarea { resize: vertical; min-height: 80px; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+@media(max-width:500px){ .form-row { grid-template-columns: 1fr; } }
+
+/* ─── TEACHER TASK TABLE ─── */
+.task-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+.task-table th { text-align: left; padding: 0.6rem 0.8rem; color: var(--text2); font-weight: 700; border-bottom: 1px solid var(--border); font-size: 0.75rem; text-transform: uppercase; }
+.task-table td { padding: 0.65rem 0.8rem; border-bottom: 1px solid rgba(124,58,237,0.1); vertical-align: middle; }
+.task-table tr:hover td { background: rgba(124,58,237,0.05); }
+
+/* ─── STUDENT TABLE ─── */
+.student-row {
+  display: flex; align-items: center; gap: 1rem;
+  padding: 0.85rem 1.1rem;
+  background: var(--card2); border: 1px solid var(--border);
+  border-radius: var(--radius); margin-bottom: 0.6rem;
+}
+.student-rank { font-size: 1.1rem; font-weight: 900; color: var(--text3); min-width: 28px; text-align: center; }
+.student-rank.top1 { color: var(--gold); }
+.student-rank.top2 { color: #c0c0c0; }
+.student-rank.top3 { color: #cd7f32; }
+.student-info { flex: 1; }
+.student-name { font-weight: 700; font-size: 0.92rem; }
+.student-meta { font-size: 0.75rem; color: var(--text2); }
+.mini-bar-bg { height: 6px; background: var(--bg3); border-radius: 4px; margin-top: 4px; overflow: hidden; width: 120px; }
+.mini-bar-fill { height: 100%; background: var(--accent); border-radius: 4px; }
+
+/* ─── NOTIFICATIONS / TOASTS ─── */
+#toast {
+  position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 9999;
+  background: var(--card2); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 0.85rem 1.25rem;
+  font-weight: 700; font-size: 0.88rem; max-width: 300px;
+  transform: translateY(120%); transition: transform 0.35s cubic-bezier(.34,1.56,.64,1);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+}
+#toast.show { transform: translateY(0); }
+#toast.success { border-color: var(--green); color: var(--green2); }
+#toast.gold    { border-color: var(--gold);  color: var(--gold2); }
+#toast.danger  { border-color: var(--red);   color: #fca5a5; }
+
+/* ─── LEVEL UP OVERLAY ─── */
+#levelUpOverlay {
+  position: fixed; inset: 0; z-index: 9998;
+  background: rgba(0,0,0,0.85);
+  display: none; align-items: center; justify-content: center;
+  flex-direction: column; text-align: center;
+}
+#levelUpOverlay.show { display: flex; }
+.levelup-box {
+  background: var(--card); border: 2px solid var(--gold);
+  border-radius: var(--radius-lg); padding: 2.5rem 2rem;
+  max-width: 340px; width: 90%;
+  animation: pop 0.5s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes pop { from { transform: scale(0.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.levelup-title { font-size: 3rem; color: var(--gold); margin-bottom: 0.5rem; }
+.levelup-name  { font-size: 1.5rem; font-weight: 900; color: var(--text); margin-bottom: 1rem; }
+
+/* ─── PARENT VIEW ─── */
+.parent-summary {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 1.5rem; margin-bottom: 1.5rem;
+}
+
+/* ─── MISC ─── */
+.divider { height: 1px; background: var(--border); margin: 1.25rem 0; }
+.empty-state { text-align: center; padding: 3rem 1rem; color: var(--text3); font-weight: 600; }
+.empty-icon { font-size: 2.5rem; margin-bottom: 0.5rem; }
+.section-title { font-size: 1rem; font-weight: 800; color: var(--text); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; }
+.pill { display: inline-flex; align-items: center; gap: 0.3rem; padding: 3px 10px; border-radius: 20px; font-size: 0.72rem; font-weight: 700; }
+.pill-green { background: rgba(16,185,129,0.2); color: var(--green2); }
+.pill-red   { background: rgba(239,68,68,0.2);  color: #fca5a5; }
+.pill-gold  { background: rgba(245,158,11,0.2); color: var(--gold2); }
+.pill-gray  { background: rgba(148,163,184,0.15); color: var(--text2); }
+.hidden { display: none !important; }
+a { color: var(--accent2); text-decoration: none; }
+</style>
+</head>
+<body>
+<div class="stars"></div>
+
+<!-- ══════════════════ LOGIN ══════════════════ -->
+<div id="loginScreen" class="screen active">
+  <div class="login-box">
+    <div class="font-display logo-title">HeroTask10E</div>
+    <div class="logo-sub">Plataforma de misiones académicas · Grado 10</div>
+    <select id="loginRole" class="form-select" style="margin-bottom:0.75rem">
+      <option value="">Selecciona tu rol...</option>
+      <option value="teacher">👨‍🏫 Profesor</option>
+      <option value="student">🎮 Estudiante</option>
+      <option value="parent">👨‍👩‍👧 Padre / Madre</option>
+    </select>
+    <input type="text"     id="loginUser" placeholder="Usuario"     autocomplete="off">
+    <input type="password" id="loginPass" placeholder="Contraseña">
+    <button class="btn btn-primary" onclick="doLogin()">⚔️ Entrar al juego</button>
+    <div class="error-msg" id="loginError"></div>
+  </div>
+</div>
+
+<!-- ══════════════════ TEACHER SCREEN ══════════════════ -->
+<div id="teacherScreen" class="screen">
+  <nav class="topnav">
+    <span class="font-display topnav-logo">HeroTask10E</span>
+    <div class="topnav-user">
+      <div class="avatar" id="teacherAvatar">PR</div>
+      <div>
+        <div class="username-text" id="teacherName">Profesor</div>
+        <span class="role-badge role-teacher">Profesor</span>
+      </div>
+      <button class="btn btn-sm btn-ghost" onclick="logout()">Salir</button>
+    </div>
+  </nav>
+  <div class="main">
+    <div class="font-display page-title">🛡️ Panel del Profesor</div>
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab('teacher','tasks')">📋 Tareas</div>
+      <div class="tab" onclick="switchTab('teacher','students')">👥 Estudiantes</div>
+      <div class="tab" onclick="switchTab('teacher','ranking')">🏆 Ranking</div>
+      <div class="tab" onclick="switchTab('teacher','addTask')">➕ Nueva Tarea</div>
+      <div class="tab" onclick="switchTab('teacher','addUser')">➕ Nuevo Usuario</div>
+    </div>
+
+    <!-- Tasks list -->
+    <div id="teacher-tasks" class="tab-content active">
+      <div class="section-title">📋 Tareas publicadas</div>
+      <div id="teacherTaskList"></div>
+    </div>
+
+    <!-- Students -->
+    <div id="teacher-students" class="tab-content">
+      <div class="section-title">👥 Todos los estudiantes</div>
+      <div id="teacherStudentList"></div>
+    </div>
+
+    <!-- Ranking -->
+    <div id="teacher-ranking" class="tab-content">
+      <div class="section-title">🏆 Ranking del grupo</div>
+      <div id="teacherRanking"></div>
+    </div>
+
+    <!-- Add Task -->
+    <div id="teacher-addTask" class="tab-content">
+      <div class="card" style="max-width:560px">
+        <div class="section-title">➕ Publicar nueva misión</div>
+        <div class="form-group">
+          <label class="form-label">Materia</label>
+          <select id="tSubject" class="form-select">
+            <option value="matematicas">Matemáticas básicas</option>
+            <option value="espanol">Español</option>
+            <option value="ingles">Inglés</option>
+            <option value="ciencias">Ciencias Naturales</option>
+            <option value="sociales">Sociales</option>
+                        <option value="quimica">Química</option>
+<option value="fisica">Física</option>
+                        <option value="arte">Educación Artística</option>
+            <option value="educacion">Educación Física</option>
+           <option value="prep-matematicas">Prep Matemáticas</option>
+<option value="preparatoria-sociales">Preparatoria de Sociales</option>
+<option value="preparatoria-fisica">Preparatoria de Física</option>
+<option value="estadistica">Estadística</option>
+<option value="tecnologia">Tecnología</option>
+<option value="etica">Ética</option>
+<option value="religion">Religión</option>
+<option value="filosofia">Filosofía</option>
+
+
+
+
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Título de la tarea</label>
+          <input type="text" id="tTitle" class="form-input" placeholder="Ej: Ejercicios capítulo 3">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Descripción / instrucciones</label>
+          <textarea id="tDesc" class="form-textarea" placeholder="Describe qué deben hacer..."></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Fecha límite</label>
+            <input type="date" id="tDue" class="form-input">
+          </div>
+          <div class="form-group">
+            <label class="form-label">XP que otorga</label>
+            <select id="tXP" class="form-select">
+              <option value="50">50 XP (Fácil)</option>
+              <option value="100" selected>100 XP (Normal)</option>
+              <option value="150">150 XP (Difícil)</option>
+              <option value="200">200 XP (Épico)</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="addTask()">⚔️ Publicar misión</button>
+      </div>
+    </div>
+
+    <!-- Add User -->
+    <div id="teacher-addUser" class="tab-content">
+      <div class="card" style="max-width:560px; margin-bottom:1.5rem">
+        <div class="section-title">➕ Registrar usuario</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Nombre completo</label>
+            <input type="text" id="uFullName" class="form-input" placeholder="Nombre Apellido">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Rol</label>
+            <select id="uRole" class="form-select" onchange="toggleParentField()">
+              <option value="student">Estudiante</option>
+              <option value="parent">Padre/Madre</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group" id="parentLinkGroup" style="display:none">
+          <label class="form-label">Estudiante asociado</label>
+          <select id="uParentLink" class="form-select"></select>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Usuario (sin espacios)</label>
+            <input type="text" id="uUser" class="form-input" placeholder="Ej: juan.perez">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Contraseña</label>
+            <input type="password" id="uPass" class="form-input" placeholder="Mínimo 4 caracteres">
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="addUser()">✅ Registrar</button>
+      </div>
+      <div class="section-title">👥 Usuarios registrados</div>
+      <div id="userList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ STUDENT SCREEN ══════════════════ -->
+<div id="studentScreen" class="screen">
+  <nav class="topnav">
+    <span class="font-display topnav-logo">HeroTask10E</span>
+    <div class="topnav-user">
+      <div class="avatar" id="studentAvatar">ST</div>
+      <div>
+        <div class="username-text" id="studentNameNav">Héroe</div>
+        <span class="role-badge role-student">Estudiante</span>
+      </div>
+      <button class="btn btn-sm btn-ghost" onclick="logout()">Salir</button>
+    </div>
+  </nav>
+  <div class="main">
+    <!-- Hero profile -->
+    <div class="hero-profile" id="heroProfile">
+      <div class="hero-avatar" id="heroEmoji">🧙</div>
+      <div class="hero-info">
+        <div class="hero-name" id="heroName">Héroe</div>
+        <div class="hero-level" id="heroLevelText">Nivel 1 · Aprendiz</div>
+        <div class="xp-bar-bg"><div class="xp-bar-fill" id="xpBar" style="width:0%"></div></div>
+        <div class="xp-text" id="xpText">0 / 200 XP</div>
+      </div>
+      <div class="streak-badge">
+        <div class="streak-num" id="streakNum">0</div>
+        <div class="streak-label">🔥 Racha<br>semanal</div>
+      </div>
+    </div>
+
+    <!-- Weekly progress -->
+    <div class="week-progress">
+      <div class="week-header">
+        <span class="week-title">📅 Progreso esta semana</span>
+        <span class="week-pct" id="weekPct">0%</span>
+      </div>
+      <div class="week-bar-bg">
+        <div class="week-bar-fill" id="weekBar" style="width:0%"></div>
+      </div>
+      <div style="font-size:0.78rem; color:var(--text2)" id="weekDetail">0 de 0 tareas completadas</div>
+    </div>
+
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab('student','missions')">⚔️ Misiones</div>
+      <div class="tab" onclick="switchTab('student','badges')">🎖️ Insignias</div>
+      <div class="tab" onclick="switchTab('student','leaderboard')">🏆 Top 10</div>
+    </div>
+
+    <div id="student-missions" class="tab-content active">
+      <div id="studentTaskList"></div>
+    </div>
+
+    <div id="student-badges" class="tab-content">
+      <div class="section-title">🎖️ Tus insignias</div>
+      <div class="badges-grid" id="badgesGrid"></div>
+    </div>
+
+    <div id="student-leaderboard" class="tab-content">
+      <div class="section-title">🏆 Top 10 del grupo</div>
+      <div id="studentLeaderboard"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ PARENT SCREEN ══════════════════ -->
+<div id="parentScreen" class="screen">
+  <nav class="topnav">
+    <span class="font-display topnav-logo">HeroTask10E</span>
+    <div class="topnav-user">
+      <div class="avatar" id="parentAvatar" style="background:var(--green)">PA</div>
+      <div>
+        <div class="username-text" id="parentNameNav">Acudiente</div>
+        <span class="role-badge role-parent">Acudiente</span>
+      </div>
+      <button class="btn btn-sm btn-ghost" onclick="logout()">Salir</button>
+    </div>
+  </nav>
+  <div class="main">
+    <div class="font-display page-title">👨‍👩‍👧 Panel Acudiente</div>
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab('parent','summary')">📊 Resumen</div>
+      <div class="tab" onclick="switchTab('parent','leaderboard')">🏆 Top 10</div>
+    </div>
+    <div id="parent-summary" class="tab-content active">
+      <div class="parent-summary" id="parentSummary"></div>
+      <div class="section-title">📋 Tareas del estudiante</div>
+      <div id="parentTaskList"></div>
+    </div>
+    <div id="parent-leaderboard" class="tab-content">
+      <div class="section-title">🏆 Top 10 del grupo</div>
+      <div id="parentLeaderboard"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<!-- Level Up Overlay -->
+<div id="levelUpOverlay">
+  <div class="levelup-box">
+    <div class="font-display levelup-title">🏆 ¡NIVEL UP!</div>
+    <div class="levelup-name" id="levelUpName"></div>
+    <div style="color:var(--text2);font-size:0.9rem;margin-bottom:1.5rem">Has subido de nivel. ¡Sigue así, héroe!</div>
+    <button class="btn btn-gold" onclick="closeLevelUp()">⚔️ ¡Continuar!</button>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════
+   DATA LAYER — Google Sheets via Apps Script
+   ═══════════════════════════════════════════════ */
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyg6jeERgt2OXkgOrwJ-eRrx6ezfCE6mSfokXW_PDX6Z7MQVYWON7bNhnLzws79rVD4/exec";
+
+// Local cache to avoid reloading everything each render
+let STATE = {
+  users: [],
+  tasks: [],
+  progress: [],   // { studentId, taskId, completedAt }
+  currentUser: null
+};
+
+// ── SHEETS API CALLS ──
+async function sheetRead(sheet) {
+  try {
+    const r = await fetch(`${SCRIPT_URL}?action=read&sheet=${sheet}`);
+    const d = await r.json();
+    return d.data || [];
+  } catch(e) { return []; }
+}
+
+let _cbCount = 0;
+function jsonp(url) {
+  return new Promise((resolve, reject) => {
+    const cb = '__htcb' + (++_cbCount);
+    const script = document.createElement('script');
+    const timer = setTimeout(() => {
+      cleanup();
+      reject(new Error('JSONP timeout'));
+    }, 10000);
+    function cleanup() {
+      delete window[cb];
+      if (script.parentNode) script.parentNode.removeChild(script);
+      clearTimeout(timer);
+    }
+    window[cb] = (data) => { cleanup(); resolve(data); };
+    script.src = url + '&callback=' + cb;
+    script.onerror = () => { cleanup(); reject(new Error('Script load error')); };
+    document.head.appendChild(script);
+  });
+}
+
+
+
+async function sheetDelete(sheet, id) {
+  try {
+    const url = SCRIPT_URL + '?action=delete&sheet=' + encodeURIComponent(sheet) + '&id=' + encodeURIComponent(id);
+    return await jsonp(url);
+  } catch(e) { console.error('sheetDelete error', e); return null; }
+}
+
+
+async function sheetWrite(sheet, row) {
+  try {
+    const url = SCRIPT_URL + '?action=write&sheet=' + encodeURIComponent(sheet) + '&data=' + encodeURIComponent(JSON.stringify(row));
+    return await jsonp(url);
+  } catch(e) { console.error('sheetWrite error', e); return null; }
+}
+
+// ── LOAD ALL DATA ──
+async function loadAll() {
+  const [users, tasks, progress] = await Promise.all([
+    sheetRead('Usuarios'), sheetRead('Tareas'), sheetRead('Progreso')
+  ]);
+  STATE.users    = users;
+  STATE.tasks    = tasks;
+  STATE.progress = progress;
+}
+
+/* ═══════════════════════════════════════════════
+   GAMIFICATION HELPERS
+   ═══════════════════════════════════════════════ */
+const LEVELS = [
+  { name:'Aprendiz',   emoji:'🧙', min:0    },
+  { name:'Explorador', emoji:'🗺️', min:200  },
+  { name:'Guerrero',   emoji:'⚔️', min:500  },
+  { name:'Campeón',    emoji:'🛡️', min:1000 },
+  { name:'Maestro',    emoji:'🔮', min:2000 },
+  { name:'Leyenda',    emoji:'👑', min:3500 }
+];
+
+function getLevel(xp) {
+  let lvl = LEVELS[0];
+  for (let i = LEVELS.length - 1; i >= 0; i--) {
+    if (xp >= LEVELS[i].min) { lvl = LEVELS[i]; break; }
+  }
+  return lvl;
+}
+function getLevelIndex(xp) {
+  let idx = 0;
+  for (let i = LEVELS.length - 1; i >= 0; i--) {
+    if (xp >= LEVELS[i].min) { idx = i; break; }
+  }
+  return idx;
+}
+function getXpProgress(xp) {
+  const idx = getLevelIndex(xp);
+  const cur = LEVELS[idx].min;
+  const nxt = LEVELS[idx + 1] ? LEVELS[idx + 1].min : cur + 1000;
+  return { pct: Math.min(100, Math.round((xp - cur) / (nxt - cur) * 100)), cur, nxt, idx };
+}
+
+function computeStudentStats(studentId) {
+  const done = STATE.progress.filter(p => p.studentId === studentId);
+  const doneIds = new Set(done.map(p => p.taskId));
+
+  const xp = done.reduce((s, p) => {
+    const t = STATE.tasks.find(t => t.id === p.taskId);
+    return s + (t ? parseInt(t.xp || 100) : 100);
+  }, 0);
+
+  const streak = computeStreak(studentId);
+
+  // Tareas completadas a tiempo
+  let onTimeCount = 0;
+  done.forEach(p => {
+    const t = STATE.tasks.find(t => t.id === p.taskId);
+    if (t && p.completedAt) {
+      const due = new Date(t.due + 'T23:59:59');
+      const completedAt = new Date(p.completedAt);
+      if (completedAt <= due) onTimeCount++;
+    }
+  });
+
+  // Tareas por materia
+  const bySubject = {};
+  done.forEach(p => {
+    const t = STATE.tasks.find(t => t.id === p.taskId);
+    if (t && t.subject) {
+      bySubject[t.subject] = (bySubject[t.subject] || 0) + 1;
+    }
+  });
+
+  // Insignia búho nocturno: completó alguna tarea un domingo
+  const nightOwl = done.some(p => {
+    if (!p.completedAt) return false;
+    return new Date(p.completedAt).getDay() === 0;
+  });
+
+  // Insignia primero esta semana: fue el primero del grupo en completar alguna tarea
+  const isFirstThisWeek = (() => {
+    const now = new Date();
+    const day = now.getDay();
+    const diff = now.getDate() - day + (day === 0 ? -6 : 1);
+    const weekStart = new Date(now); weekStart.setDate(diff); weekStart.setHours(0,0,0,0);
+    const weekTasks = STATE.tasks.filter(t => {
+      const due = new Date(t.due);
+      return due >= weekStart;
+    });
+    return weekTasks.some(t => {
+      const completions = STATE.progress
+        .filter(p => p.taskId === t.id && p.completedAt)
+        .sort((a,b) => new Date(a.completedAt) - new Date(b.completedAt));
+      return completions.length > 0 && completions[0].studentId === studentId;
+    });
+  })();
+
+  // Insignia ejemplo: racha más larga del grupo
+  const allStreaks = STATE.users
+    .filter(u => u.role === 'student')
+    .map(u => computeStreak(u.id));
+  const maxStreak = Math.max(...allStreaks, 0);
+  const topStreak = streak > 0 && streak === maxStreak;
+
+  return { xp, doneIds, streak, doneCount: done.length, onTimeCount, bySubject, nightOwl, isFirstThisWeek, topStreak };
+}
+
+
+function computeStreak(studentId) {
+  // Obtener lunes de una fecha dada
+  function getWeekMonday(date) {
+    const d = new Date(date);
+    d.setHours(0, 0, 0, 0);
+    const day = d.getDay();
+    const diff = day === 0 ? -6 : 1 - day;
+    d.setDate(d.getDate() + diff);
+    return d;
+  }
+
+  function weekKey(date) {
+    const d = getWeekMonday(date);
+    return d.toISOString().slice(0, 10);
+  }
+
+  const doneProgress = STATE.progress.filter(p => p.studentId === studentId);
+  const doneTaskIds = new Set(doneProgress.map(p => p.taskId));
+
+  // Agrupar tareas por semana según su fecha límite
+  const tasksByWeek = {};
+  STATE.tasks.forEach(t => {
+    if (!t.due || String(t.due).trim() === '') return;
+    const rawDue = String(t.due).split('T')[0];
+    const parts = rawDue.split('-');
+    if (parts.length < 3) return;
+    const safeDate = new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]), 12, 0, 0);
+    if (isNaN(safeDate.getTime())) return;
+    const wk = weekKey(safeDate);
+    if (!tasksByWeek[wk]) tasksByWeek[wk] = [];
+    tasksByWeek[wk].push(t.id);
+  });
+
+  // Ordenar semanas de más reciente a más antigua
+  const weekKeys = Object.keys(tasksByWeek).sort().reverse();
+  if (!weekKeys.length) return 0;
+
+  const todayWk = weekKey(new Date());
+
+  let streak = 0;
+  for (let i = 0; i < weekKeys.length; i++) {
+    const wk = weekKeys[i];
+
+    // Si es una semana futura, ignorar
+    if (wk > todayWk) continue;
+
+    const tasksThisWeek = tasksByWeek[wk];
+
+    // Si no había tareas esa semana, congelar — ni suma ni rompe
+    if (!tasksThisWeek || tasksThisWeek.length === 0) continue;
+
+    // Verificar si completó TODAS las tareas de esa semana
+    const allDone = tasksThisWeek.every(id => doneTaskIds.has(id));
+
+    if (allDone) {
+      streak++;
+    } else {
+      // Si es la semana actual y aún no termina, no romper todavía
+      if (wk === todayWk) continue;
+      // Semana pasada incompleta — racha rota
+      break;
+    }
+  }
+
+  return streak;
+}
+
+function getWeeklyProgress(studentId) {
+  const now = new Date();
+  const day = now.getDay();
+  const diff = now.getDate() - day + (day === 0 ? -6 : 1);
+  const weekStart = new Date(now);
+  weekStart.setDate(diff);
+  weekStart.setHours(0,0,0,0);
+  const weekEnd = new Date(weekStart);
+  weekEnd.setDate(weekStart.getDate() + 7);
+
+  const weekTasks = STATE.tasks.filter(t => {
+    const due = new Date(t.due);
+    return due >= weekStart && due < weekEnd;
+  });
+
+  const doneIds = new Set(STATE.progress.filter(p => p.studentId === studentId).map(p => p.taskId));
+  const doneWeek = weekTasks.filter(t => doneIds.has(t.id));
+  return { total: weekTasks.length, done: doneWeek.length };
+}
+
+const BADGE_DEFS = [
+
+  // ⚔️ CONSTANCIA — rachas semanales
+  { id:'streak1',   icon:'🔥',  name:'Chispa',         secret: false, hint:'1 semana completa',     check: s => s.streak >= 1  },
+  { id:'streak3',   icon:'🔥',  name:'Llama',          secret: false, hint:'3 semanas seguidas',    check: s => s.streak >= 3  },
+  { id:'streak6',   icon:'🔥',  name:'Fuego',          secret: false, hint:'6 semanas seguidas',    check: s => s.streak >= 6  },
+  { id:'streak10',  icon:'🌋',  name:'Volcán',         secret: false, hint:'10 semanas seguidas',   check: s => s.streak >= 10 },
+  { id:'streak15',  icon:'⚡',  name:'Tormenta',       secret: false, hint:'15 semanas seguidas',   check: s => s.streak >= 15 },
+  { id:'streak24',  icon:'👑',  name:'Leyenda Eterna', secret: false, hint:'24 semanas seguidas',   check: s => s.streak >= 24 },
+
+  // 📦 VOLUMEN — tareas completadas
+  { id:'done1',     icon:'🌱',  name:'Semilla',        secret: false, hint:'1 tarea completada',    check: s => s.doneCount >= 1   },
+  { id:'done10',    icon:'🌿',  name:'Brote',          secret: false, hint:'10 tareas completadas', check: s => s.doneCount >= 10  },
+  { id:'done25',    icon:'🌳',  name:'Árbol',          secret: false, hint:'25 tareas completadas', check: s => s.doneCount >= 25  },
+  { id:'done50',    icon:'🏔️',  name:'Montaña',        secret: false, hint:'50 tareas completadas', check: s => s.doneCount >= 50  },
+  { id:'done100',   icon:'🌌',  name:'Cosmos',         secret: false, hint:'100 tareas completadas',check: s => s.doneCount >= 100 },
+  { id:'done150',   icon:'🧬',  name:'Trascendencia',  secret: false, hint:'150 tareas completadas',check: s => s.doneCount >= 150 },
+
+  // ⚡ PUNTUALIDAD — tareas completadas a tiempo
+  { id:'ontime5',   icon:'🎯',  name:'Puntero',        secret: false, hint:'5 tareas a tiempo',     check: s => s.onTimeCount >= 5  },
+  { id:'ontime15',  icon:'🚀',  name:'Cohete',         secret: false, hint:'15 tareas a tiempo',    check: s => s.onTimeCount >= 15 },
+  { id:'ontime30',  icon:'🛸',  name:'Supersónico',    secret: false, hint:'30 tareas a tiempo',    check: s => s.onTimeCount >= 30 },
+
+  // 🎓 DOMINIO POR MATERIA
+  { id:'mat10',     icon:'📐',  name:'Matemático',     secret: false, hint:'10 tareas de matemáticas',   check: s => (s.bySubject['matematicas']||0) >= 10 },
+  { id:'esp10',     icon:'📖',  name:'Literato',       secret: false, hint:'10 tareas de español',       check: s => (s.bySubject['espanol']||0) >= 10     },
+  { id:'ing10',     icon:'🌐',  name:'Bilingüe',       secret: false, hint:'10 tareas de inglés',        check: s => (s.bySubject['ingles']||0) >= 10      },
+  { id:'soc10',     icon:'🌍',  name:'Explorador',     secret: false, hint:'10 tareas de sociales',      check: s => (s.bySubject['preparatoria-sociales']||0) >= 10 },
+  { id:'tec10',     icon:'💻',  name:'Hacker',         secret: false, hint:'10 tareas de tecnología',    check: s => (s.bySubject['tecnologia']||0) >= 10  },
+  { id:'est10',     icon:'🧮',  name:'Estadístico',    secret: false, hint:'10 tareas de estadística',   check: s => (s.bySubject['estadistica']||0) >= 10 },
+  { id:'fis10',     icon:'⚗️',  name:'Alquimista',     secret: false, hint:'10 tareas de física',        check: s => (s.bySubject['preparatoria-fisica']||0) >= 10 },
+  { id:'fil10',     icon:'🦉',  name:'Filósofo',       secret: false, hint:'10 tareas de filosofía',     check: s => (s.bySubject['filosofia']||0) >= 10   },
+  { id:'eti10',     icon:'⚖️',  name:'Justo',          secret: false, hint:'10 tareas de ética',         check: s => (s.bySubject['etica']||0) >= 10       },
+  { id:'rel10',     icon:'✨',  name:'Iluminado',      secret: false, hint:'10 tareas de religión',      check: s => (s.bySubject['religion']||0) >= 10    },
+
+  // 🌟 SECRETAS
+  { id:'secret1',   icon:'🦋',  name:'Metamorfosis',   secret: true,  hint:'???', check: s => s.xp >= 500 && s.streak >= 3  },
+  { id:'secret2',   icon:'🌙',  name:'Búho Nocturno',  secret: true,  hint:'???', check: s => s.nightOwl                    },
+  { id:'secret3',   icon:'🧊',  name:'Imperturbable',  secret: true,  hint:'???', check: s => s.doneCount >= 20 && s.streak >= 2 },
+  { id:'secret4',   icon:'🎲',  name:'Golpe de Suerte',secret: true,  hint:'???', check: s => s.isFirstThisWeek             },
+  { id:'secret5',   icon:'🤝',  name:'Ejemplo',        secret: true,  hint:'???', check: s => s.topStreak                   },
+];
+
+/* ═══════════════════════════════════════════════
+   AUTH
+   ═══════════════════════════════════════════════ */
+// ── TEACHER ACCOUNT — hardcoded, never depends on Sheets ──
+const TEACHER_ACCOUNT = { id: 'teacher_001', name: 'Profesor Director', role: 'teacher', username: 'profesor', password: 'herotask10e' };
+
+async function doLogin() {
+  const role = document.getElementById('loginRole').value;
+  const user = document.getElementById('loginUser').value.trim().toLowerCase();
+  const pass = document.getElementById('loginPass').value;
+  const err  = document.getElementById('loginError');
+  err.textContent = '';
+
+  if (!role) { err.textContent = 'Selecciona un rol.'; return; }
+  if (!user || !pass) { err.textContent = 'Completa usuario y contraseña.'; return; }
+
+  // Teacher: check hardcoded account only, no Sheets needed
+  if (role === 'teacher') {
+    if (user === TEACHER_ACCOUNT.username && pass === TEACHER_ACCOUNT.password) {
+      STATE.currentUser = TEACHER_ACCOUNT;
+      err.textContent = 'Cargando...';
+      await loadAll();
+      showTeacher();
+    } else {
+      err.textContent = '❌ Credenciales incorrectas.';
+    }
+    return;
+  }
+
+  err.textContent = 'Verificando...';
+  await loadAll();
+
+  const found = STATE.users.find(u => u.role === role && u.username === user && u.password === pass);
+  if (!found) { err.textContent = '❌ Usuario o contraseña incorrectos.'; return; }
+
+  STATE.currentUser = found;
+  if (role === 'student') showStudent();
+  else showParent();
+}
+
+function logout() {
+  STATE.currentUser = null;
+  showScreen('loginScreen');
+  document.getElementById('loginRole').value = '';
+  document.getElementById('loginUser').value = '';
+  document.getElementById('loginPass').value = '';
+  document.getElementById('loginError').textContent = '';
+}
+
+/* ═══════════════════════════════════════════════
+   SCREENS
+   ═══════════════════════════════════════════════ */
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function initials(name) {
+  return name.split(' ').map(w => w[0]).join('').slice(0,2).toUpperCase();
+}
+
+function showTeacher() {
+  showScreen('teacherScreen');
+  const u = STATE.currentUser;
+  document.getElementById('teacherAvatar').textContent = initials(u.name);
+  document.getElementById('teacherName').textContent = u.name;
+  renderTeacherTasks();
+  renderTeacherStudents();
+  renderTeacherRanking();
+  renderUserList();
+  populateParentStudentSelect();
+}
+
+function showStudent() {
+  showScreen('studentScreen');
+  const u = STATE.currentUser;
+  const stats = computeStudentStats(u.id);
+  const lvl = getLevel(stats.xp);
+  const xpp = getXpProgress(stats.xp);
+
+  document.getElementById('studentAvatar').textContent = initials(u.name);
+  document.getElementById('studentNameNav').textContent = u.name;
+  document.getElementById('heroName').textContent = u.name;
+  document.getElementById('heroEmoji').textContent = lvl.emoji;
+  document.getElementById('heroLevelText').textContent = `Nivel ${xpp.idx + 1} · ${lvl.name}`;
+  document.getElementById('xpBar').style.width = xpp.pct + '%';
+  document.getElementById('xpText').textContent = `${stats.xp} XP · Siguiente nivel: ${xpp.nxt} XP`;
+  document.getElementById('streakNum').textContent = stats.streak;
+
+  const wk = getWeeklyProgress(u.id);
+  const wpct = wk.total ? Math.round(wk.done / wk.total * 100) : 0;
+  document.getElementById('weekPct').textContent = wpct + '%';
+  document.getElementById('weekBar').style.width = wpct + '%';
+  document.getElementById('weekDetail').textContent = `${wk.done} de ${wk.total} tareas completadas esta semana`;
+
+  renderStudentTasks();
+  renderBadges(stats);
+  renderLeaderboard('studentLeaderboard', u.id);
+}
+
+function showParent() {
+  showScreen('parentScreen');
+  const u = STATE.currentUser;
+  document.getElementById('parentAvatar').textContent = initials(u.name);
+  document.getElementById('parentNameNav').textContent = u.name;
+  renderParentView();
+  renderLeaderboard('parentLeaderboard', STATE.users.find(u => u.id === STATE.currentUser.linkedStudent)?.id || '');
+}
+
+/* ═══════════════════════════════════════════════
+   RENDER — TEACHER
+   ═══════════════════════════════════════════════ */
+function renderTeacherTasks() {
+  const el = document.getElementById('teacherTaskList');
+  if (!STATE.tasks.length) { el.innerHTML = '<div class="empty-state"><div class="empty-icon">📭</div>No hay tareas publicadas aún.</div>'; return; }
+  const sorted = [...STATE.tasks].sort((a,b) => new Date(a.due) - new Date(b.due));
+  el.innerHTML = `<table class="task-table">
+    <thead><tr><th>Materia</th><th>Tarea</th><th>Fecha límite</th><th>XP</th><th>Entregadas</th><th></th></tr></thead>
+    <tbody>${sorted.map(t => {
+      const done = STATE.progress.filter(p => p.taskId === t.id).length;
+      const total = STATE.users.filter(u => u.role === 'student').length;
+      return `<tr>
+        <td><span class="task-subject subj-${t.subject}">${t.subject}</span></td>
+        <td><strong>${t.title}</strong><br><small style="color:var(--text2)">${t.desc||''}</small></td>
+        <td style="white-space:nowrap">${formatDate(t.due)}</td>
+        <td><span class="pill pill-gold">⭐ ${t.xp} XP</span></td>
+        <td><span class="pill ${done===total&&total>0?'pill-green':'pill-gray'}">${done}/${total}</span></td>
+        <td><button class="btn btn-sm btn-danger" onclick="deleteTask('${t.id}')">🗑️</button></td>
+      </tr>`;
+    }).join('')}</tbody>
+  </table>`;
+}
+
+function renderTeacherStudents() {
+  const el = document.getElementById('teacherStudentList');
+  const students = STATE.users.filter(u => u.role === 'student');
+  if (!students.length) { el.innerHTML = '<div class="empty-state"><div class="empty-icon">👥</div>No hay estudiantes registrados.</div>'; return; }
+  el.innerHTML = students.map(s => {
+    const stats = computeStudentStats(s.id);
+    const lvl = getLevel(stats.xp);
+    const pend = STATE.tasks.filter(t => !stats.doneIds.has(t.id)).length;
+    return `<div class="student-row">
+      <div class="avatar" style="background:var(--accent)">${initials(s.name)}</div>
+      <div class="student-info">
+        <div class="student-name">${s.name} <small style="color:var(--text3)">@${s.username}</small></div>
+        <div class="student-meta">${lvl.emoji} ${lvl.name} · ${stats.xp} XP · 🔥 Racha ${stats.streak}</div>
+        <div class="mini-bar-bg"><div class="mini-bar-fill" style="width:${getXpProgress(stats.xp).pct}%"></div></div>
+      </div>
+      <div style="text-align:right">
+        <span class="pill ${pend>0?'pill-red':'pill-green'}">${pend>0?`${pend} pendientes`:'Al día ✓'}</span>
+        <div style="margin-top:4px"><button class="btn btn-sm btn-danger" onclick="deleteUser('${s.id}')">🗑️</button></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderTeacherRanking() {
+  const el = document.getElementById('teacherRanking');
+  const students = STATE.users.filter(u => u.role === 'student');
+  const ranked = students.map(s => ({ ...s, stats: computeStudentStats(s.id) }))
+    .sort((a,b) => b.stats.xp - a.stats.xp);
+  el.innerHTML = ranked.map((s, i) => {
+    const rankClass = i === 0 ? 'top1' : i === 1 ? 'top2' : i === 2 ? 'top3' : '';
+    const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i+1}.`;
+    const lvl = getLevel(s.stats.xp);
+    return `<div class="student-row">
+      <div class="student-rank ${rankClass}">${medal}</div>
+      <div class="avatar">${initials(s.name)}</div>
+      <div class="student-info">
+        <div class="student-name">${s.name}</div>
+        <div class="student-meta">${lvl.emoji} ${lvl.name} · 🔥 ${s.stats.streak} sem</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:1.2rem;font-weight:900;color:var(--gold2)">${s.stats.xp} XP</div>
+        <div style="font-size:0.75rem;color:var(--text2)">${s.stats.doneCount} tareas</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderUserList() {
+  const el = document.getElementById('userList');
+  const users = STATE.users.filter(u => u.role !== 'teacher');
+  if (!users.length) { el.innerHTML = '<div class="empty-state"><div class="empty-icon">👤</div>No hay usuarios registrados.</div>'; return; }
+  el.innerHTML = users.map(u => `
+    <div class="student-row">
+      <div class="avatar" style="background:${u.role==='student'?'var(--accent)':'var(--green)'}">${initials(u.name)}</div>
+      <div class="student-info">
+        <div class="student-name">${u.name}</div>
+        <div class="student-meta">@${u.username} · ${u.role === 'parent' ? `Acudiente de: ${getStudentName(u.linkedStudent)}` : 'Estudiante'}</div>
+      </div>
+      <div style="display:flex;gap:0.5rem;align-items:center">
+        <span class="role-badge ${u.role==='student'?'role-student':'role-parent'}">${u.role==='student'?'Estudiante':'Acudiente'}</span>
+        <button class="btn btn-sm btn-danger" onclick="deleteUser('${u.id}')">🗑️</button>
+      </div>
+    </div>`).join('');
+}
+
+function getStudentName(id) {
+  const s = STATE.users.find(u => u.id === id);
+  return s ? s.name : '—';
+}
+
+/* ═══════════════════════════════════════════════
+   RENDER — STUDENT
+   ═══════════════════════════════════════════════ */
+function renderStudentTasks() {
+  const el = document.getElementById('studentTaskList');
+  const u = STATE.currentUser;
+  const stats = computeStudentStats(u.id);
+  const now = new Date();
+
+  const pending  = STATE.tasks.filter(t => !stats.doneIds.has(t.id));
+  const done     = STATE.tasks.filter(t => stats.doneIds.has(t.id));
+
+  let html = '';
+  if (pending.length) {
+    html += `<div class="section-title">⚔️ Misiones activas (${pending.length})</div>`;
+    html += pending.sort((a,b) => new Date(a.due)-new Date(b.due)).map(t => taskCard(t, false, now)).join('');
+  }
+if (done.length) {
+    const cutoff = new Date(); cutoff.setDate(cutoff.getDate() - 14);
+    const doneRecent = done.filter(t => new Date(t.due) >= cutoff);
+    const doneOld    = done.filter(t => new Date(t.due) < cutoff);
+    if (doneRecent.length) {
+      html += `<div class="section-title" style="margin-top:1.5rem">✅ Completadas recientes (${doneRecent.length})</div>`;
+      html += doneRecent.map(t => taskCard(t, true, now)).join('');
+    }
+    if (doneOld.length) {
+      html += `<div class="section-title" style="margin-top:1.5rem;cursor:pointer" onclick="toggleArchive()">📦 Archivo (${doneOld.length}) <span id="archiveArrow">▶</span></div>`;
+      html += `<div id="archiveList" style="display:none">` + doneOld.map(t => taskCard(t, true, now)).join('') + `</div>`;
+    }
+  }
+  if (!STATE.tasks.length) html = '<div class="empty-state"><div class="empty-icon">🏰</div>No hay misiones publicadas aún. ¡Vuelve pronto!</div>';
+
+  el.innerHTML = html;
+}
+
+function taskCard(t, completed, now) {
+  const due = new Date(t.due);
+  const diff = Math.ceil((due - now) / 86400000);
+  const overdue = !completed && diff < 0;
+  const nearDue = !completed && diff >= 0 && diff <= 2;
+
+  let dueText = formatDate(t.due);
+  let dueClass = '';
+  if (overdue)  { dueText = `⚠️ Vencida (${formatDate(t.due)})`; dueClass = 'over'; }
+  else if (nearDue) { dueText = `⏰ Vence en ${diff} día${diff!==1?'s':''}`; dueClass = 'near'; }
+
+  return `<div class="task-item ${completed?'completed':''} ${overdue?'overdue':''}">
+    <div class="task-check ${completed?'done':overdue?'overdue':''}" onclick="${completed||overdue?'':` completeTask('${t.id}')`}" title="${completed?'Completada':overdue?'Misión vencida':'Marcar como completada'}" style="${overdue&&!completed?'cursor:not-allowed;opacity:0.4;':''}">
+      ${completed ? '✓' : overdue ? '✗' : ''}
+    </div>
+
+    <div class="task-body">
+      <span class="task-subject subj-${t.subject}">${t.subject}</span>
+      <div class="task-title">${t.title}</div>
+      ${t.desc ? `<div class="task-desc">${t.desc}</div>` : ''}
+      <div class="task-due ${dueClass}">${dueText}</div>
+    </div>
+    <div class="task-xp">⭐ ${t.xp} XP</div>
+  </div>`;
+}
+
+function renderBadges(stats) {
+  const el = document.getElementById('badgesGrid');
+  el.innerHTML = BADGE_DEFS.map(b => {
+    const earned = b.check(stats);
+    const isSecret = b.secret && !earned;
+    return `<div class="badge-item ${earned ? '' : 'locked'}" title="${isSecret ? 'Insignia secreta — ¡descúbrela!' : b.hint}">
+      <div class="badge-icon">${isSecret ? '🔒' : b.icon}</div>
+      <div class="badge-name">${isSecret ? '???' : b.name}</div>
+      ${earned ? '<div style="font-size:0.65rem;color:var(--green2);font-weight:700;margin-top:2px">✓ Ganada</div>' : ''}
+      ${!earned && !isSecret ? '<div style="font-size:0.65rem;color:var(--text3);margin-top:2px">' + b.hint + '</div>' : ''}
+    </div>`;
+  }).join('');
+}
+
+/* ═══════════════════════════════════════════════
+   RENDER — PARENT
+   ═══════════════════════════════════════════════ */
+function renderParentView() {
+  const u = STATE.currentUser;
+  const student = STATE.users.find(s => s.id === u.linkedStudent);
+  if (!student) {
+    document.getElementById('parentSummary').innerHTML = '<div class="empty-state">No se encontró el estudiante asociado.</div>';
+    return;
+  }
+
+  const stats = computeStudentStats(student.id);
+  const lvl = getLevel(stats.xp);
+  const wk = getWeeklyProgress(student.id);
+  const wpct = wk.total ? Math.round(wk.done / wk.total * 100) : 0;
+  const pend = STATE.tasks.filter(t => !stats.doneIds.has(t.id)).length;
+  const xpp = getXpProgress(stats.xp);
+
+  document.getElementById('parentSummary').innerHTML = `
+    <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:1.25rem">
+      <div class="avatar" style="width:56px;height:56px;font-size:1.3rem;background:var(--accent)">${initials(student.name)}</div>
+      <div>
+        <div style="font-size:1.3rem;font-weight:900">${student.name}</div>
+        <div style="color:var(--text2);font-size:0.85rem">${lvl.emoji} ${lvl.name} · ${stats.xp} XP · 🔥 Racha ${stats.streak} sem</div>
+      </div>
+      <span class="pill ${pend>0?'pill-red':'pill-green'}" style="margin-left:auto">${pend>0?`${pend} pendientes`:'Al día ✓'}</span>
+    </div>
+    <div class="card-grid" style="margin-bottom:1rem">
+      <div class="stat-card"><div class="stat-num">${stats.doneCount}</div><div class="stat-label">Tareas completadas</div></div>
+      <div class="stat-card"><div class="stat-num">${pend}</div><div class="stat-label">Pendientes</div></div>
+      <div class="stat-card"><div class="stat-num">${stats.streak}</div><div class="stat-label">🔥 Racha (semanas)</div></div>
+      <div class="stat-card"><div class="stat-num">${wpct}%</div><div class="stat-label">Progreso esta semana</div></div>
+    </div>
+    <div style="font-size:0.82rem;color:var(--text2);margin-bottom:0.5rem;font-weight:700">Progreso XP hacia siguiente nivel</div>
+    <div class="xp-bar-bg"><div class="xp-bar-fill" style="width:${xpp.pct}%"></div></div>
+    <div class="xp-text" style="margin-top:4px">${stats.xp} / ${xpp.nxt} XP</div>
+  `;
+
+  const now = new Date();
+  const el = document.getElementById('parentTaskList');
+  const pending = STATE.tasks.filter(t => !stats.doneIds.has(t.id));
+  const done = STATE.tasks.filter(t => stats.doneIds.has(t.id));
+  let html = '';
+  if (pending.length) {
+    html += `<div class="section-title" style="margin-bottom:0.75rem">📌 Pendientes (${pending.length})</div>`;
+    html += pending.sort((a,b) => new Date(a.due)-new Date(b.due)).map(t => taskCardReadOnly(t, false, now)).join('');
+  }
+  if (done.length) {
+    html += `<div class="section-title" style="margin-top:1.5rem;margin-bottom:0.75rem">✅ Completadas (${done.length})</div>`;
+    html += done.map(t => taskCardReadOnly(t, true, now)).join('');
+  }
+  if (!STATE.tasks.length) html = '<div class="empty-state"><div class="empty-icon">📭</div>No hay tareas publicadas aún.</div>';
+  el.innerHTML = html;
+}
+
+/* ═══════════════════════════════════════════════
+   ACTIONS
+   ═══════════════════════════════════════════════ */
+async function completeTask(taskId) {
+  const u = STATE.currentUser;
+
+  // Guard: prevent marking same task twice
+  const alreadyDone = STATE.progress.some(p => p.studentId === u.id && p.taskId === taskId);
+  if (alreadyDone) { showToast('Esta misión ya fue completada.', 'danger'); return; }
+
+  const confirmed = await showConfirm('¿Quieres marcar esta tarea como realizada?');
+  if (!confirmed) return;
+  const oldStats = computeStudentStats(u.id);
+  const oldLvl = getLevelIndex(oldStats.xp);
+
+  const entry = { id: Date.now().toString(), studentId: u.id, taskId, completedAt: new Date().toISOString() };
+  STATE.progress.push(entry);
+  await sheetWrite('Progreso', entry);
+
+  const newStats = computeStudentStats(u.id);
+  const newLvl = getLevelIndex(newStats.xp);
+  const task = STATE.tasks.find(t => t.id === taskId);
+
+  showToast(`⭐ +${task?.xp || 100} XP — ¡Misión completada!`, 'gold');
+
+  if (newLvl > oldLvl) {
+    setTimeout(() => showLevelUp(LEVELS[newLvl].name), 800);
+  }
+
+  showStudent();
+}
+
+async function addTask() {
+  const subject = document.getElementById('tSubject').value;
+  const title   = document.getElementById('tTitle').value.trim();
+  const desc    = document.getElementById('tDesc').value.trim();
+  const due     = document.getElementById('tDue').value;
+  const xp      = document.getElementById('tXP').value;
+
+  if (!title || !due) { showToast('Completa título y fecha límite.', 'danger'); return; }
+
+  const task = { id: Date.now().toString(), subject, title, desc, due, xp, createdAt: new Date().toISOString() };
+  STATE.tasks.push(task);
+  await sheetWrite('Tareas', task);
+
+  document.getElementById('tTitle').value = '';
+  document.getElementById('tDesc').value  = '';
+  document.getElementById('tDue').value   = '';
+  showToast('✅ Misión publicada con éxito', 'success');
+  renderTeacherTasks();
+  switchTab('teacher', 'tasks');
+}
+
+async function deleteTask(id) {
+  if (!confirm('¿Eliminar esta tarea?')) return;
+  STATE.tasks    = STATE.tasks.filter(t => t.id !== id);
+  STATE.progress = STATE.progress.filter(p => p.taskId !== id);
+  await sheetDelete('Tareas', id);
+  renderTeacherTasks();
+  renderTeacherStudents();
+  showToast('🗑️ Tarea eliminada', 'danger');
+}
+
+async function addUser() {
+  const name   = document.getElementById('uFullName').value.trim();
+  const role   = document.getElementById('uRole').value;
+  const user   = document.getElementById('uUser').value.trim().toLowerCase();
+  const pass   = document.getElementById('uPass').value;
+  const linked = document.getElementById('uParentLink').value;
+
+  if (!name || !user || !pass) { showToast('Completa todos los campos.', 'danger'); return; }
+  if (pass.length < 4) { showToast('Contraseña mínimo 4 caracteres.', 'danger'); return; }
+  if (STATE.users.find(u => u.username === user)) { showToast('Ese usuario ya existe.', 'danger'); return; }
+
+  const newUser = { id: Date.now().toString(), name, role, username: user, password: pass, linkedStudent: role === 'parent' ? linked : '' };
+  STATE.users.push(newUser);
+  await sheetWrite('Usuarios', newUser);
+
+  document.getElementById('uFullName').value = '';
+  document.getElementById('uUser').value     = '';
+  document.getElementById('uPass').value     = '';
+  showToast(`✅ ${role === 'student' ? 'Estudiante' : 'Acudiente'} registrado`, 'success');
+  renderUserList();
+  renderTeacherStudents();
+  populateParentStudentSelect();
+}
+
+async function deleteUser(id) {
+  if (!confirm('¿Eliminar este usuario?')) return;
+  STATE.users    = STATE.users.filter(u => u.id !== id);
+  STATE.progress = STATE.progress.filter(p => p.studentId !== id);
+  await sheetDelete('Usuarios', id);
+  renderUserList();
+  renderTeacherStudents();
+  renderTeacherRanking();
+}
+
+function populateParentStudentSelect() {
+  const sel = document.getElementById('uParentLink');
+  const students = STATE.users.filter(u => u.role === 'student');
+  sel.innerHTML = students.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+}
+
+function toggleParentField() {
+  const role = document.getElementById('uRole').value;
+  document.getElementById('parentLinkGroup').style.display = role === 'parent' ? 'block' : 'none';
+}
+
+/* ═══════════════════════════════════════════════
+   UI HELPERS
+   ═══════════════════════════════════════════════ */
+function switchTab(screen, tab) {
+  const prefix = screen + '-';
+  document.querySelectorAll(`#${screen}Screen .tab-content`).forEach(el => el.classList.remove('active'));
+  document.querySelectorAll(`#${screen}Screen .tab`).forEach(el => el.classList.remove('active'));
+  document.getElementById(prefix + tab).classList.add('active');
+  const tabs = document.querySelectorAll(`#${screen}Screen .tab`);
+  tabs.forEach(t => { if (t.getAttribute('onclick').includes(`'${tab}'`)) t.classList.add('active'); });
+}
+
+let toastTimer;
+function showToast(msg, type = 'success') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = `show ${type}`;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.classList.remove('show'); }, 3000);
+}
+
+function showLevelUp(levelName) {
+  document.getElementById('levelUpName').textContent = `Ahora eres: ${levelName}`;
+  document.getElementById('levelUpOverlay').classList.add('show');
+}
+function closeLevelUp() {
+  document.getElementById('levelUpOverlay').classList.remove('show');
+}
+
+function taskCardReadOnly(t, completed, now) {
+  const due = new Date(t.due);
+  const diff = Math.ceil((due - now) / 86400000);
+  const overdue = !completed && diff < 0;
+  const nearDue = !completed && diff >= 0 && diff <= 2;
+
+  let dueText = formatDate(t.due);
+  let dueClass = '';
+  if (overdue)       { dueText = '⚠️ Vencida (' + formatDate(t.due) + ')'; dueClass = 'over'; }
+  else if (nearDue)  { dueText = '⏰ Vence en ' + diff + ' día' + (diff !== 1 ? 's' : ''); dueClass = 'near'; }
+
+  return '<div class="task-item ' + (completed ? 'completed' : '') + ' ' + (overdue ? 'overdue' : '') + '">' +
+    '<div class="task-check ' + (completed ? 'done' : overdue ? '' : '') + '" style="cursor:default;opacity:' + (completed ? '1' : '0.3') + '">' +
+    (completed ? '✓' : '') +
+    '</div>' +
+    '<div class="task-body">' +
+    '<span class="task-subject subj-' + t.subject + '">' + t.subject + '</span>' +
+    '<div class="task-title">' + t.title + '</div>' +
+    (t.desc ? '<div class="task-desc">' + t.desc + '</div>' : '') +
+    '<div class="task-due ' + dueClass + '">' + dueText + '</div>' +
+    '</div>' +
+    '<div class="task-xp">⭐ ' + t.xp + ' XP</div>' +
+    '</div>';
+}
+
+function showConfirm(message) {
+  return new Promise(resolve => {
+    const overlay = document.createElement('div');
+    overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:9999;display:flex;align-items:center;justify-content:center;';
+    overlay.innerHTML =
+      '<div style="background:#2a2448;border:1px solid rgba(124,58,237,0.4);border-radius:18px;padding:2rem 1.75rem;max-width:320px;width:90%;text-align:center;box-shadow:0 0 40px rgba(124,58,237,0.2)">' +
+        '<div style="font-size:1.5rem;margin-bottom:0.75rem">⚔️</div>' +
+        '<div style="font-weight:800;font-size:1rem;color:#f1f0ff;margin-bottom:1.5rem">' + message + '</div>' +
+        '<div style="display:flex;gap:0.75rem;justify-content:center">' +
+          '<button id="confirmYes" style="flex:1;padding:0.7rem;border-radius:10px;border:none;background:#7c3aed;color:#fff;font-family:Nunito,sans-serif;font-weight:800;font-size:0.95rem;cursor:pointer;">✅ Sí</button>' +
+          '<button id="confirmNo"  style="flex:1;padding:0.7rem;border-radius:10px;border:1px solid rgba(124,58,237,0.3);background:transparent;color:#a89ec9;font-family:Nunito,sans-serif;font-weight:800;font-size:0.95rem;cursor:pointer;">❌ No</button>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(overlay);
+    document.getElementById('confirmYes').onclick = () => { document.body.removeChild(overlay); resolve(true);  };
+    document.getElementById('confirmNo').onclick  = () => { document.body.removeChild(overlay); resolve(false); };
+  });
+}
+
+function renderLeaderboard(elementId, currentUserId) {
+  const el = document.getElementById(elementId);
+  const students = STATE.users.filter(u => u.role === 'student');
+  const ranked = students
+    .map(s => ({ ...s, stats: computeStudentStats(s.id) }))
+    .sort((a, b) => b.stats.xp - a.stats.xp)
+    .slice(0, 10);
+
+  if (!ranked.length) {
+    el.innerHTML = '<div class="empty-state"><div class="empty-icon">🏆</div>Aún no hay estudiantes registrados.</div>';
+    return;
+  }
+
+  el.innerHTML = ranked.map((s, i) => {
+    const rankClass = i === 0 ? 'top1' : i === 1 ? 'top2' : i === 2 ? 'top3' : '';
+    const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : (i + 1) + '.';
+    const lvl = getLevel(s.stats.xp);
+    const isMe = s.id === currentUserId;
+    return '<div class="student-row" style="' + (isMe ? 'border-color:var(--gold);background:rgba(245,158,11,0.08);' : '') + '">' +
+      '<div class="student-rank ' + rankClass + '">' + medal + '</div>' +
+      '<div class="avatar" style="background:' + (isMe ? 'var(--gold)' : 'var(--accent)') + ';color:' + (isMe ? '#1a1000' : '#fff') + '">' + initials(s.name) + '</div>' +
+      '<div class="student-info">' +
+        '<div class="student-name">' + s.name + (isMe ? ' <span style="font-size:0.72rem;color:var(--gold);font-weight:700;">← Tú</span>' : '') + '</div>' +
+        '<div class="student-meta">' + lvl.emoji + ' ' + lvl.name + ' · 🔥 ' + s.stats.streak + ' sem</div>' +
+      '</div>' +
+      '<div style="text-align:right">' +
+        '<div style="font-size:1.2rem;font-weight:900;color:var(--gold2)">' + s.stats.xp + ' XP</div>' +
+        '<div style="font-size:0.75rem;color:var(--text2)">' + s.stats.doneCount + ' tareas</div>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+}
+
+
+
+
+function toggleArchive() {
+  const el = document.getElementById('archiveList');
+  const arrow = document.getElementById('archiveArrow');
+  if (el.style.display === 'none') { el.style.display = 'block'; arrow.textContent = '▼'; }
+  else { el.style.display = 'none'; arrow.textContent = '▶'; }
+}
+
+
+
+function formatDate(d) {
+  if (!d) return '—';
+  const parts = String(d).split('T')[0].split('-');
+  if (parts.length < 3) return d;
+  const months = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+  const days = ['dom','lun','mar','mié','jue','vie','sáb'];
+  const dt = new Date(parseInt(parts[0]), parseInt(parts[1])-1, parseInt(parts[2]));
+  return days[dt.getDay()] + ' ' + parseInt(parts[2]) + ' ' + months[parseInt(parts[1])-1];
+}
+
+// Teacher account is hardcoded — no seed needed
+</script>
+</body>
+</html>
